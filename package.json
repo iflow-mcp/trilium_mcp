@@ -1,9 +1,12 @@
 {
-  "name": "trilium_mcp",
+  "name": "@iflow-mcp/h30190_trilium_mcp",
   "version": "1.0.0+251124_HJPLUS.DESIGN",
   "description": "",
   "main": "index.js",
   "type": "module",
+  "bin": {
+    "trilium-mcp": "./dist/index.js"
+  },
   "scripts": {
     "build": "tsc",
     "test": "echo \"Error: no test specified\" && exit 1"

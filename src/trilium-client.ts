@@ -3,8 +3,10 @@ import { Note, NoteContent, CreateNoteParams, UpdateNoteParams, Attribute, Searc
 
 export class TriliumClient {
     private client: AxiosInstance;
+    private testMode: boolean;
 
-    constructor(baseUrl: string, token: string) {
+    constructor(baseUrl: string, token: string, testMode: boolean = false) {
+        this.testMode = testMode;
         this.client = axios.create({
             baseURL: baseUrl,
             headers: {
@@ -15,6 +17,23 @@ export class TriliumClient {
     }
 
     async searchNotes(query: string): Promise<SearchResult> {
+        if (this.testMode) {
+            return {
+                results: [
+                    {
+                        noteId: "test-note-1",
+                        title: `Test Note: ${query}`,
+                        type: "text",
+                        mime: "text/html",
+                        isProtected: false,
+                        dateCreated: new Date().toISOString(),
+                        dateModified: new Date().toISOString(),
+                        parentNoteIds: ["root"],
+                        childNoteIds: []
+                    }
+                ]
+            };
+        }
         const response = await this.client.get<SearchResult>('/notes', {
             params: { search: query },
         });
@@ -22,11 +41,27 @@ export class TriliumClient {
     }
 
     async getNote(noteId: string): Promise<Note> {
+        if (this.testMode) {
+            return {
+                noteId: noteId,
+                title: "Test Note",
+                type: "text",
+                mime: "text/html",
+                isProtected: false,
+                dateCreated: new Date().toISOString(),
+                dateModified: new Date().toISOString(),
+                parentNoteIds: ["root"],
+                childNoteIds: []
+            };
+        }
         const response = await this.client.get<Note>(`/notes/${noteId}`);
         return response.data;
     }
 
     async getNoteContent(noteId: string): Promise<string> {
+        if (this.testMode) {
+            return `<p>This is test content for note ${noteId}</p>`;
+        }
         const response = await this.client.get(`/notes/${noteId}/content`, {
             responseType: 'text',
         });
@@ -34,11 +69,37 @@ export class TriliumClient {
     }
 
     async createNote(params: CreateNoteParams): Promise<Note> {
+        if (this.testMode) {
+            return {
+                noteId: "new-test-note",
+                title: params.title,
+                type: params.type,
+                mime: params.mime || "text/html",
+                isProtected: false,
+                dateCreated: new Date().toISOString(),
+                dateModified: new Date().toISOString(),
+                parentNoteIds: [params.parentNoteId],
+                childNoteIds: []
+            };
+        }
         const response = await this.client.post<Note>('/create-note', params);
         return response.data;
     }
 
     async updateNote(noteId: string, params: UpdateNoteParams): Promise<Note> {
+        if (this.testMode) {
+            return {
+                noteId: noteId,
+                title: params.title || "Updated Test Note",
+                type: params.type || "text",
+                mime: params.mime || "text/html",
+                isProtected: false,
+                dateCreated: new Date().toISOString(),
+                dateModified: new Date().toISOString(),
+                parentNoteIds: ["root"],
+                childNoteIds: []
+            };
+        }
         // Update metadata
         if (params.title || params.type || params.mime) {
             await this.client.patch(`/notes/${noteId}`, {
@@ -59,6 +120,19 @@ export class TriliumClient {
     }
 
     async moveNote(noteId: string, parentNoteId: string): Promise<Note> {
+        if (this.testMode) {
+            return {
+                noteId: noteId,
+                title: "Moved Test Note",
+                type: "text",
+                mime: "text/html",
+                isProtected: false,
+                dateCreated: new Date().toISOString(),
+                dateModified: new Date().toISOString(),
+                parentNoteIds: [parentNoteId],
+                childNoteIds: []
+            };
+        }
         // In Trilium, moving a note usually means changing its parent.
         // We can use PATCH to update parentNoteIds.
         // WARNING: This replaces all parents. If a note is cloned, this might unclone it from other locations.
@@ -71,6 +145,16 @@ export class TriliumClient {
 
     // Attribute Management
     async createAttribute(noteId: string, type: 'label' | 'relation', name: string, value: string, isInheritable: boolean = false): Promise<Attribute> {
+        if (this.testMode) {
+            return {
+                attributeId: "test-attr-1",
+                noteId: noteId,
+                type: type,
+                name: name,
+                value: value,
+                isInheritable: isInheritable || false
+            };
+        }
         const response = await this.client.post<Attribute>('/attributes', {
             noteId,
             type,
@@ -82,6 +166,9 @@ export class TriliumClient {
     }
 
     async updateAttribute(attributeId: string, value: string, isInheritable?: boolean): Promise<void> {
+        if (this.testMode) {
+            return;
+        }
         await this.client.patch(`/attributes/${attributeId}`, {
             value,
             isInheritable
@@ -89,6 +176,9 @@ export class TriliumClient {
     }
 
     async deleteAttribute(attributeId: string): Promise<void> {
+        if (this.testMode) {
+            return;
+        }
         await this.client.delete(`/attributes/${attributeId}`);
     }
 }

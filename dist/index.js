@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { CallToolRequestSchema, ListToolsRequestSchema, } from "@modelcontextprotocol/sdk/types.js";
@@ -13,11 +14,12 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, "../.env") });
 const TRILIUM_ETAPI_URL = process.env.TRILIUM_ETAPI_URL;
 const TRILIUM_ETAPI_TOKEN = process.env.TRILIUM_ETAPI_TOKEN;
+const TEST_MODE = process.env.TEST_MODE === "true";
 if (!TRILIUM_ETAPI_URL || !TRILIUM_ETAPI_TOKEN) {
     console.error("Error: TRILIUM_ETAPI_URL and TRILIUM_ETAPI_TOKEN must be set in .env");
     process.exit(1);
 }
-const trilium = new TriliumClient(TRILIUM_ETAPI_URL, TRILIUM_ETAPI_TOKEN);
+const trilium = new TriliumClient(TRILIUM_ETAPI_URL, TRILIUM_ETAPI_TOKEN, TEST_MODE);
 const server = new Server({
     name: "trilium-mcp",
     version: "V1.0.0(251124_HJPLUS.DESIGN)",
